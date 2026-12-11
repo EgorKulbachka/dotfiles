@@ -62,3 +62,5 @@ nnoremap x "_x
 nnoremap <leader>y "*y
 vnoremap <leader>y "*y
 vnoremap <leader>p "_dP
+
+map <leader>ip <Action>(TogglePresentationMode)

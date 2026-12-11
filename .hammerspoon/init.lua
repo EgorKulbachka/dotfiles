@@ -7,6 +7,16 @@ function launch(appName)
     end
 end
 
+function connectVpn(env)
+    hs.task.new("~/.bin/fvpn", function(exitCode, stdOut)
+        if exitCode == 0 then
+            hs.alert.show("Connected " .. env, {atScreenEdge = 2, textSize = 20, radius = 2})
+        else 
+            hs.alert.show("Failed to execute: " .. stdOut, 10)
+        end
+    end, {env}):start()
+end
+
 function openProject()
     local chooser = hs.chooser.new(function(choice)
         if choice then
@@ -45,6 +55,14 @@ hs.hotkey.bind({"control", "option", "shift"}, "p", function()
     else 
         hs.alert.show("Failed to execute: " .. result)
     end
+end)
+
+hs.hotkey.bind({"control", "option", "shift"}, ".", function() 
+    connectVpn("live")
+end)
+
+hs.hotkey.bind({"control", "option", "shift"}, ",", function() 
+    connectVpn("staging")
 end)
 
 hs.hotkey.bind({"control", "option", "shift"}, "u", function()

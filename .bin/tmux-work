@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# Create or focus the work window of a session.
+#
+#   tmux-work [dir] [session]
+#
+# Layout: nvim on top, two shells side by side below.
+
+DIR=${1:-$PWD}
+DIR=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null || echo "$DIR")
+
+SESSION=${2:-$(tmux display-message -p '#{session_name}')}
+WINDOW=work
+
+if ! tmux select-window -t "$SESSION:=$WINDOW" 2>/dev/null
+then
+    nvim_pane=$(tmux new-window -P -F '#{pane_id}' -t "$SESSION:" -n "$WINDOW" -c "$DIR")
+    shell_pane=$(tmux split-window -v -l 20% -P -F '#{pane_id}' -t "$nvim_pane" -c "$DIR")
+    tmux split-window -h -l 50% -t "$shell_pane" -c "$DIR"
+
+    tmux send-keys -t "$nvim_pane" nvim C-m
+fi
+
+tmux select-pane -t "$SESSION:=$WINDOW.0"

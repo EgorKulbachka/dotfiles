@@ -1,19 +1,42 @@
 #!/bin/sh
+#
+# Fuzzy-find a project in ~/Projects and open it.
+#
+#   tmux-project        session for the project (default)
+#   tmux-project -w     window in the current session, for a quick check
+#   tmux-project -c     session for the project, on its Claude Code window
 
-PROJECT_TO_OPEN=$(find ~/Projects/* -maxdepth 0 -type d | fzf)
+DIR=$(find ~/Projects/* -maxdepth 0 -type d | fzf)
 
-SESSION_NAME=$(echo $PROJECT_TO_OPEN | sed 's/.*\///g')
-
-if [ -z "$PROJECT_TO_OPEN" ]
+if [ -z "$DIR" ]
 then
-    echo 'No project available'
     exit 1
 fi
 
-if [ -z "$TMUX" ]
-then
-    tmux new-session -A -s $SESSION_NAME -c $PROJECT_TO_OPEN
-else
-    tmux new-session -d -s $SESSION_NAME -c $PROJECT_TO_OPEN
-    tmux switch-client -t $SESSION_NAME
-fi
+NAME=$(basename "$DIR")
+
+case "$1" in
+    -w)
+        tmux new-window -n "$NAME" -c "$DIR"
+        ;;
+    -c)
+        tmux new-session -d -s "$NAME" -c "$DIR" 2>/dev/null
+        if [ -z "$TMUX" ]
+        then
+            tmux-cc "$DIR" "$NAME"
+            tmux attach-session -t "$NAME"
+        else
+            tmux switch-client -t "$NAME"
+            tmux-cc "$DIR" "$NAME"
+        fi
+        ;;
+    *)
+        if [ -z "$TMUX" ]
+        then
+            tmux new-session -A -s "$NAME" -c "$DIR"
+        else
+            tmux new-session -d -s "$NAME" -c "$DIR" 2>/dev/null
+            tmux switch-client -t "$NAME"
+        fi
+        ;;
+esac

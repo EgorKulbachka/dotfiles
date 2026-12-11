@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# Create or focus the Claude Code window for a project.
+#
+#   tmux-cc [dir] [session]
+#
+# Layout: claude top-left, shell bottom-left, nvim right.
+
+DIR=${1:-$PWD}
+DIR=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null || echo "$DIR")
+
+SESSION=${2:-$(tmux display-message -p '#{session_name}')}
+WINDOW=cc
+
+if ! tmux select-window -t "$SESSION:=$WINDOW" 2>/dev/null
+then
+    claude_pane=$(tmux new-window -P -F '#{pane_id}' -t "$SESSION:" -n "$WINDOW" -c "$DIR")
+    nvim_pane=$(tmux split-window -h -l 60% -P -F '#{pane_id}' -t "$claude_pane" -c "$DIR")
+    tmux split-window -v -l 25% -t "$claude_pane" -c "$DIR"
+
+    tmux send-keys -t "$nvim_pane" nvim C-m
+    tmux send-keys -t "$claude_pane" claude C-m
+fi
+
+tmux select-pane -t "$SESSION:=$WINDOW.0"

@@ -12,6 +12,23 @@ return {
         end
     },
     {
+        "sindrets/diffview.nvim",
+        config = function()
+            local actions = require("diffview.actions")
+
+            require("diffview").setup {
+                keymaps = {
+                    file_panel = {
+                        { "n", "<cr>", actions.focus_entry, { desc = "Open diff and focus the new version" } },
+                    },
+                },
+            }
+            vim.api.nvim_create_user_command("GD", function()
+                vim.cmd("DiffviewOpen HEAD")
+            end, { desc = "Git diff review" })
+        end
+    },
+    {
         "lewis6991/gitsigns.nvim",
         config = function()
             local gitsigns = require("gitsigns")
